@@ -1,0 +1,305 @@
+#+title: Wizualizacja i Symulacja Procesów
+#+subtitle: Lista2
+#+author: .
+#+DATE:
+#+OPTIONS: \n:t
+#+LATEX_HEADER: \usepackage{float}
+* Zad 1
+Prędkość zadana jest:
+\[w(t) = \frac{1}{r}[u_p-u_l]\]
+Prędkość kątowa to zmiana kąta w czasie
+\[w(t) = \frac{dx_3}{dt}\]
+Całkując otrzymamy kąt.
+\[x_3(t) = \int \frac{1}{r}[u_p - u_l]dt\]
+część $\frac{1}{r}[u_p - u_l]$ jest stała i zadana przez użytkownika,
+\[x_3(t) = \frac{1}{r}[u_p - u_l]\int dt\]
+\[x_3(t) = \frac{1}{r}[u_p - u_l] t + x_3(0)\]
+
+#+BEGIN_SRC python :results none :var r=0.2 up=-10 ul=10 x30=0 :exports none
+import numpy as np
+import matplotlib.pyplot as plt
+
+t = np.linspace(0,10,200)
+C = (1/r)*(up - ul)
+x3 = C*t + x30
+#x3 = x3%360
+fig, ax = plt.subplots(figsize=(3.5,2.5))
+ax.plot(t, x3)
+ax.set_xlabel("t")
+ax.set_ylabel("x3(t)")
+ax.grid()
+fig.tight_layout()
+fig.savefig("x3.png", dpi=120)
+#+END_SRC
+
+#+CAPTION: Wykres x3(t), dla r=0.2, up=-10, ul=10
+#+ATTR_ORG: :width 600
+#+ATTR_LATEX: :width 0.6\textwidth :float t
+[[file:x3.png]]
+
+* Zad 2
+Obiekt wejściowo wyjściowy opisany równaniem:
+\[T \dot{y} + y = ku\]
+Korzystając z transformaty lapace
+\[\mathcal{L}(T \dot{y} + y) = \mathcal{L} (ku)\]
+\[TsY(s) - y(0) + Y(s) = kU(s),\ dla\ y(0) = 0\]
+\[Y(s)(Ts+1) = kU(s)\]
+\[Y(s)= \frac{kU(s)}{(Ts+1)}\]
+** Odpowiedź na pobudzenie jednostkowe:
+\[u(t) = 1(t)\]
+\[\mathcal{L}(u(t)) = \frac{1}{s}\]
+
+\[Y(s)= \frac{k}{(Ts+1)}\frac{1}{s}\]
+\[Y(s)= \frac{\frac{k}{T}}{s(s+\frac{1}{T})}\]
+Rozkład na ułamki proste daje:
+\[Y(s) = \frac{k}{s} - \frac{k}{s+\frac{1}{T}}\]
+
+\[y(t) = k - k(e^{\frac{-t}{T}})\]
+
+#+BEGIN_SRC python :results none :var T=0.2 k=1 :exports none
+import numpy as np
+import matplotlib.pyplot as plt
+
+t = np.linspace(0,10,200)
+
+y = k - k * (np.exp(-t/T))
+
+fig, ax = plt.subplots(figsize=(3.5,2.5))
+ax.plot(t, y)
+ax.set_xlabel("t")
+ax.set_ylabel("y(t)")
+ax.grid()
+
+fig.tight_layout()
+fig.savefig("Zad2Jedn.png", dpi=120)
+#+END_SRC
+
+#+CAPTION: Wykres y(t), dla T=0.2, k=1
+#+ATTR_ORG: :width 600
+#+ATTR_LATEX: :width 0.8\textwidth :float t
+[[file:Zad2Jedn.png]]
+
+** Odpowiedź na deltę Diraca
+\[u(t) = \delta (t)\]
+\[\mathcal{L}(u(t)) = 1(S)\]
+\[Y(s) = \frac{k}{Ts+1}\]
+\[Y(s) = \frac{\frac{k}{T}}{s+\frac{1}{T}}\]
+\[y(t) = \frac{k}{T} e^{\frac{-t}{T}}\]
+
+#+BEGIN_SRC python :results none :var T=0.2 k=-10 :exports none
+import numpy as np
+import matplotlib.pyplot as plt
+
+t = np.linspace(0,10,200)
+
+y = k/T * np.exp(-t/T)
+
+fig, ax = plt.subplots(figsize=(3.5,2.5))
+ax.plot(t, y)
+ax.set_xlabel("t")
+ax.set_ylabel("y(t)")
+ax.grid()
+
+fig.tight_layout()
+fig.savefig("Zad2Dirac.png", dpi=120)
+
+#+END_SRC
+
+#+CAPTION: Wykres y(t), dla T=0.2, k=-10
+#+ATTR_ORG: :width 600
+#+ATTR_LATEX: :width 0.8\textwidth :float t
+[[file:Zad2Dirac.png]]
+
+* Zad 3
+
+Człon całkujący z inercją:
+\[T \ddot{y} + \dot{y} = k u(t)\]
+Jej transformata Lapace:
+\[Ts^2Y(s) + sY(s) = kU(s),\ przy\ \dot{y}(0)=0, y(0) = 0\]
+\[Y(s)(Ts^2 + s) = kU(s)\]
+\[Y(s) = \frac{kU(s)}{(Ts^2 + s)}\]
+** Odpowiedź na skok jednostkowy
+*** Początek
+\[u(t) = 1(t)\]
+\[\mathcal{L}(u(t)) = \frac{1}{s}\]
+
+\[Y(s)= \frac{k}{(Ts^2+s)}\frac{1}{s}\]
+\[Y(s)= \frac{\frac{k}{T}}{s(s^2+\frac{s}{T})}\]
+\[Y(s)= \frac{\frac{k}{T}}{s^2(s+\frac{1}{T})}\]
+*** Rozkład
+\[Y(s)= \frac{\frac{k}{T}}{s^2(s+\frac{1}{T})} = \frac{A}{s} + \frac{B}{s^2} + \frac{C}{s+\frac{1}{T}}\]
+\[\frac{k}{T} = s(s+\frac{1}{T})A + (s + \frac{1}{T})B + s^2C\]
+\[\frac{k}{T} = \frac{1}{T}B,\ dla\ s = 0\]
+\[B = k\]
+\[\frac{k}{T} = (\frac{-1}{T})^2 C,\ dla\ s = \frac{-1}{T}\]
+\[C = kT\]
+\[\frac{k}{T} = (1 + \frac{1}{T})A + (1 + \frac{1}{T})B + C,\ dla\ s = 1\]
+\[\frac{k}{T} = A + \frac{A}{T} + k + \frac{k}{T} + kT\]
+\[\frac{k}{T} - k - \frac{k}{T} - kT = A + \frac{A}{T}\]
+\[- k - kT = A + \frac{A}{T}\]
+\[- k - kT = \frac{TA+A}{T}\]
+\[-kT(T + 1) = A(T+1)\]
+\[-kT = A\]
+\[A = -kT\]
+*** Rozwiązanie
+\[Y(s)= \frac{\frac{k}{T}}{s^2(s+\frac{1}{T})} = \frac{-kT}{s} + \frac{k}{s^2} + \frac{kT}{s+\frac{1}{T}}\]
+\[y(t) = -kT + tk + kTe^{\frac{-t}{T}}\]
+\[y(t) = k(t-T+Te^{\frac{-t}{T}})\]
+*** Wykres
+#+BEGIN_SRC python :results none :var T=5.2 k=1 :exports none
+import numpy as np
+import matplotlib.pyplot as plt
+
+t = np.linspace(0,25,200)
+
+y = k * (t - T + T * (np.exp(-t/T)))
+
+fig, ax = plt.subplots(figsize=(3.5,2.5))
+ax.plot(t, y)
+ax.set_xlabel("t")
+ax.set_ylabel("y(t)")
+ax.grid()
+
+fig.tight_layout()
+fig.savefig("Zad3Jedn.png", dpi=120)
+#+END_SRC
+
+#+CAPTION: Wykres y(t), dla T=5.2, k=1
+#+ATTR_ORG: :width 600
+#+ATTR_LATEX: :width 0.8\textwidth :float t
+[[file:Zad3Jedn.png]]
+
+
+** Odpowiedź na deltę Diraca
+*** Początek
+\[u(t) = \delta(t)\]
+\[\mathcal{L}(u(t)) = 1(s)\]
+
+\[Y(s)= \frac{k}{(Ts^2+s)}\]
+\[Y(s)= \frac{\frac{k}{T}}{s(s+\frac{1}{T})}\]
+*** Rozkład na ułamki
+\[Y(s) = \frac{\frac{k}{T}}{s(s+\frac{1}{T})} = \frac{A}{s} + \frac{B}{s+\frac{1}{T}}\]
+\[Y(s) = \frac{k}{s} - \frac{k}{s+\frac{1}{T}}\]
+*** Rozwiązanie
+\[y(t) = k - k(e^{\frac{-t}{T}})\]
+*** Wykres
+#+BEGIN_SRC python :results none :var T=5.2 k=1 :exports none
+import numpy as np
+import matplotlib.pyplot as plt
+
+t = np.linspace(0,25,200)
+
+y = k - k *(np.exp(-t/T))
+
+fig, ax = plt.subplots(figsize=(3.5,2.5))
+ax.plot(t, y)
+ax.set_xlabel("t")
+ax.set_ylabel("y(t)")
+ax.grid()
+
+fig.tight_layout()
+fig.savefig("Zad3Dirac.png", dpi=120)
+#+END_SRC
+
+#+CAPTION: Wykres y(t), dla T=5.2, k=1
+#+ATTR_ORG: :width 600
+#+ATTR_LATEX: :width 0.8\textwidth :float t
+[[file:Zad3Dirac.png]]
+
+* Zad 4
+Prędkość rozpadu jest proporcjonalna do masy substanjcji promieniotwórczej:
+\[\frac{dm}{dt} = km\]
+\[\frac{dm}{m} = k\ dt\]
+Całkując:
+\[\int\frac{1}{m} dm = \int k dt\]
+\[ln|m| = kt + C\]
+\[m = e^{kt+C} = e^{kt} e^C = e^{kt}  m_0\]
+Teraz dla izotopu $^{14}_6C$ ktorego połowiczny rozpad wynosi 5730 lat.
+\[m(5730) = \frac{1}{2}m_0\]
+\[\frac{1}{2}m_0 = e^{5730k} m_0\]
+\[\frac{1}{2} = e^{5730k} \]
+\[-0.69 = 5730k\]
+\[k = -0.000121\]
+
+#+BEGIN_SRC python :results none :var m_0=1000 k=-0.000121 :exports none
+import numpy as np
+import matplotlib.pyplot as plt
+
+t = np.linspace(0,35000,2000)
+
+y = np.exp(k*t) * m_0
+
+fig, ax = plt.subplots(figsize=(3.5,2.5))
+ax.plot(t, y)
+ax.set_xlabel("t")
+ax.set_ylabel("m")
+ax.grid()
+
+fig.tight_layout()
+fig.savefig("Zad4.png", dpi=120)
+#+END_SRC
+
+#+CAPTION: Wykres m(t), dla m0=1000, k=-0.000121
+#+ATTR_ORG: :width 600
+#+ATTR_LATEX: :width 0.8\textwidth :float t
+
+[[file:Zad4.png]]
+
+* Zad 5
+Siła $F$ działa na układ o masie $m$ ze sprenżyną i tłumieniem zgodnie z równianiem:
+\[m \ddot{x} + b \dot{x} + k x = F\]
+gdzie $b$ to współczynnik tłumienia, a $k$ to współczynnik sprężystości.
+\[ms^2X(s) + bsX(s) + kX(s) = \frac{F}{s}\]
+\[X(s)(ms^2 + bs + k) = \frac{F}{s}\]
+\[X(s) = \frac{F}{s(ms^2 + bs + k)}\]
+\[X(s) = \frac{\frac{F}{m}}{s(s^2 + \frac{bs}{m} + \frac{k}{m})}\]
+** Miejsca zerowe
+Zakładmy:
+$\Delta > 0$
+$ms^2 + bs + k$
+$s^2 + \frac{bs}{m} + \frac{k}{m}$
+# \[\Delta = b^2 -4mk\]
+\[\Delta = \frac{b^2}{m^2} -4\frac{k}{m}\]
+# l\[s_1 = \frac{-b + \sqrt{\Delta}}{2m}\]
+\[s_1 = \frac{-\frac{b}{m} + \sqrt{\Delta}}{2}\]
+# ##\[s_2 = \frac{-b - \sqrt{\Delta}}{2m}\]
+\[s_2 = \frac{-\frac{b}{m} - \sqrt{\Delta}}{2}\]
+** Rozkład na ułamki proste:
+\[\frac{\frac{F}{m}}{s(s-s_1)(s-s_2)} = \frac{A}{s} + \frac{B}{s-s_1} + \frac{C}{s-s_2}\]
+\[\frac{F}{m} = (s-s_1)(s-s_2)A + s(s - s_2)B + s(s - s_1)C\]
+\[\frac{F}{m} = s_1s_2A,\ dla\ s=0\]
+\[\frac{F}{ms_1s_2} = A\]
+\[\frac{F}{m} = s_1(s_1-s_2)B,\ dla\ s=s_1\]
+\[\frac{F}{ms_1(s_1-s_2)} = B\]
+\[\frac{F}{m} = s_2(s_2-s_1)C,\ dla\ s=s_2\]
+\[\frac{F}{ms_2(s_2-s_1)} = C\]
+** Transformata odwrotna
+\[x(t) = A + Be^{s_1t} + Ce^{s_2t}\]
+\[x(t) = \frac{F}{ms_1s_2} + \frac{F}{ms_1(s_1-s_2)} e^{s_1t} + \frac{F}{ms_2(s_2-s_1)} e^{s_2t}\]
+
+#+BEGIN_SRC python :results none :var m=0.5 b=5 k=10 F=10 :exports none
+import numpy as np
+import matplotlib.pyplot as plt
+
+t = np.linspace(0,10,100)
+
+delta = b**2 - 4 * m * k
+s1 = (-b + np.sqrt(delta)) / (2 * m)
+s2 = (-b - np.sqrt(delta)) / (2 * m)
+y = F / (m * s1 * s2) + F / (m * s1 * (s1 - s2)) * np.exp(s1 * t) + F / (m * s2 * (s2 - s1)) * np.exp(s2 * t)
+
+
+fig, ax = plt.subplots(figsize=(3.5,2.5))
+ax.plot(t, y)
+ax.set_xlabel("t")
+ax.set_ylabel("x(t)")
+ax.grid()
+
+fig.tight_layout()
+fig.savefig("Zad5.png", dpi=120)
+#+END_SRC
+
+#+CAPTION: Wykres y(t), dla m=0.5, b=5, k=10, F=10
+#+ATTR_ORG: :width 600
+#+ATTR_LATEX: :width 0.8\textwidth :float t
+[[file:Zad5.png]]
