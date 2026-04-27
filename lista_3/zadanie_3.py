@@ -2,7 +2,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.widgets import Slider, Button
 
-# --- symulacja ---
+
 def simulate(w1, w2, T, dt, mode):
     t_vals = np.arange(0, T, dt)
     x = np.zeros((len(t_vals), 3))
@@ -25,21 +25,21 @@ def simulate(w1, w2, T, dt, mode):
 
     return x
 
-# --- początkowe parametry ---
+
 w1_0 = 1.0
 w2_0 = 0.5
 dt_0 = 0.1
 T_0 = 20
 mode = "straight"
 
-# --- wykres ---
+
 fig, ax = plt.subplots()
 plt.subplots_adjust(bottom=0.35)
 
 (line,) = ax.plot([], [], 'o')
 ax.set_title("Symulacja robota")
 
-# --- funkcja update ---
+
 def update(val=None):
     w1 = s_w1.val
     w2 = s_w2.val
@@ -55,7 +55,7 @@ def update(val=None):
     ax.autoscale_view()
     fig.canvas.draw_idle()
 
-# --- slidery ---
+
 ax_w1 = plt.axes([0.2, 0.25, 0.6, 0.03])
 ax_w2 = plt.axes([0.2, 0.20, 0.6, 0.03])
 ax_dt = plt.axes([0.2, 0.15, 0.6, 0.03])
@@ -69,7 +69,7 @@ s_T  = Slider(ax_T,  'T',  5, 50, valinit=T_0)
 for s in [s_w1, s_w2, s_dt, s_T]:
     s.on_changed(update)
 
-# --- przyciski ---
+
 ax_b1 = plt.axes([0.1, 0.02, 0.2, 0.05])
 ax_b2 = plt.axes([0.4, 0.02, 0.2, 0.05])
 ax_b3 = plt.axes([0.7, 0.02, 0.2, 0.05])
